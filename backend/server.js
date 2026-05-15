@@ -28,7 +28,17 @@ mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/magizh_as
 
 // Basic Route
 app.get('/', (req, res) => {
-    res.json({ message: 'Magizh Asset Manager API is running' });
+    res.json({ message: 'Credential Manager API is running' });
+});
+
+// Health Check
+app.get('/api/health', (req, res) => {
+    res.json({
+        status: 'ok',
+        uptime: process.uptime(),
+        database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
+        timestamp: new Date().toISOString()
+    });
 });
 
 const dashboardRoutes = require('./routes/dashboard');
