@@ -19,12 +19,27 @@ app.use(cors({
 app.use(helmet());
 app.use(morgan('dev'));
 
-// Database Connection
-mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/magizh_asset_manager', {
-    // useNewUrlParser and useUnifiedTopology are no longer needed in Mongoose 6+ but keeping just in case of older version (though we installed latest)
-})
-    .then(() => console.log('MongoDB Connected'))
-    .catch(err => console.error('MongoDB Connection Error:', err));
+// Database Connection (cached for serverless)
+let isConnected = false;
+const connectDB = async () => {
+    if (isConnected || mongoose.connection.readyState === 1) {
+        isConnected = true;
+        return;
+    }
+    try {
+        await mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/magizh_asset_manager');
+        isConnected = true;
+        console.log('MongoDB Connected');
+    } catch (err) {
+        console.error('MongoDB Connection Error:', err);
+    }
+};
+
+// Connect on every request (serverless-safe)
+app.use(async (req, res, next) => {
+    await connectDB();
+    next();
+});
 
 // Basic Route
 app.get('/', (req, res) => {
