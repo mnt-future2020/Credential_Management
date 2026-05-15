@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, Search, User, ChevronDown } from "lucide-react";
+import { Bell, Search, User, ChevronDown, LogOut } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
@@ -87,6 +87,16 @@ export default function Header() {
                                 >
                                     <User size={16} />
                                     Profile Settings
+                                </button>
+                                <button
+                                    onClick={() => {
+                                        setShowUserMenu(false);
+                                        window.location.href = "/";
+                                    }}
+                                    className="w-full px-4 py-2 text-left text-sm text-red-400 hover:bg-[#252525] transition-colors flex items-center gap-2"
+                                >
+                                    <LogOut size={16} />
+                                    Logout
                                 </button>
                             </div>
                         </>
